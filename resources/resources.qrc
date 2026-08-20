@@ -1,0 +1,33 @@
+<RCC>
+    <qresource prefix="/qml">
+        <file alias="Main.qml">../qml/Main.qml</file>
+
+        <file alias="theme/qmldir">../qml/theme/qmldir</file>
+        <file alias="theme/Theme.qml">../qml/theme/Theme.qml</file>
+        <file alias="theme/Colors.qml">../qml/theme/Colors.qml</file>
+        <file alias="theme/Typography.qml">../qml/theme/Typography.qml</file>
+        <file alias="theme/Dimensions.qml">../qml/theme/Dimensions.qml</file>
+
+        <file alias="appnav/AppNavigator.qml">../qml/appnav/AppNavigator.qml</file>
+        <file alias="appnav/NavigationBar.qml">../qml/appnav/NavigationBar.qml</file>
+
+        <file alias="components/Card.qml">../qml/components/Card.qml</file>
+        <file alias="components/StatusIcon.qml">../qml/components/StatusIcon.qml</file>
+        <file alias="components/Speedometer.qml">../qml/components/Speedometer.qml</file>
+        <file alias="components/RpmMeter.qml">../qml/components/RpmMeter.qml</file>
+        <file alias="components/FuelGauge.qml">../qml/components/FuelGauge.qml</file>
+        <file alias="components/TemperatureGauge.qml">../qml/components/TemperatureGauge.qml</file>
+
+        <file alias="dashboard/DashboardPage.qml">../qml/dashboard/DashboardPage.qml</file>
+        <file alias="dashboard/VehicleStatus.qml">../qml/dashboard/VehicleStatus.qml</file>
+        <file alias="dashboard/WarningPanel.qml">../qml/dashboard/WarningPanel.qml</file>
+
+        <file alias="media/MediaPage.qml">../qml/media/MediaPage.qml</file>
+        <file alias="radio/RadioPage.qml">../qml/radio/RadioPage.qml</file>
+        <file alias="climate/ClimatePage.qml">../qml/climate/ClimatePage.qml</file>
+        <file alias="connectivity/ConnectivityPage.qml">../qml/connectivity/ConnectivityPage.qml</file>
+        <file alias="navigation/NavigationPage.qml">../qml/navigation/NavigationPage.qml</file>
+        <file alias="vehicle/VehiclePage.qml">../qml/vehicle/VehiclePage.qml</file>
+        <file alias="settings/SettingsPage.qml">../qml/settings/SettingsPage.qml</file>
+    </qresource>
+</RCC>
