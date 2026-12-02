@@ -1,11 +1,9 @@
 import QtQuick
 import "../theme"
+import "../components"
 
 Item {
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.background
-    }
+    PageBackground {}
     Text {
         anchors.centerIn: parent
         text: qsTr("Vehicle — Coming Soon")

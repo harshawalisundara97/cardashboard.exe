@@ -1,0 +1,13 @@
+build/
+*.o
+*.obj
+moc_*
+qrc_*
+ui_*
+Makefile
+Makefile.*
+*.app/
+*.pro.user
+*.pro.user.*
+.qmake.stash
+.DS_Store

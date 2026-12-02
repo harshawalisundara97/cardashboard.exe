@@ -6,10 +6,7 @@ import "../components"
 Item {
     id: root
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.background
-    }
+    PageBackground {}
 
     ColumnLayout {
         anchors.fill: parent

@@ -11,7 +11,7 @@ ApplicationWindow {
     height: 600
     visible: true
     title: qsTr("Smart Car Dashboard")
-    color: Theme.background
+    color: Theme.backgroundBottom
 
     ColumnLayout {
         anchors.fill: parent

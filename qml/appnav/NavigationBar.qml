@@ -12,6 +12,15 @@ Rectangle {
     height: Theme.dimensions.navBarHeight
     color: Theme.surface
 
+    Rectangle {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 1
+        color: Theme.surfaceHighlight
+        opacity: 0.4
+    }
+
     readonly property var mainItems: [
         { label: "Dashboard", page: "dashboard" },
         { label: "Media", page: "media" },
@@ -44,12 +53,14 @@ Rectangle {
                 highlighted: root.currentPageName === modelData.page
                 onClicked: root.navigateRequested(modelData.page)
                 background: Rectangle {
-                    color: parent.highlighted ? Theme.primary : "transparent"
+                    color: parent.highlighted ? Theme.glow : "transparent"
+                    border.color: parent.highlighted ? Theme.accent : "transparent"
+                    border.width: 1
                     radius: Theme.dimensions.radiusSm
                 }
                 contentItem: Text {
                     text: modelData.label
-                    color: parent.highlighted ? Theme.background : Theme.text
+                    color: parent.highlighted ? Theme.accent : Theme.text
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font.pixelSize: Theme.typography.sizeCaption
@@ -66,12 +77,14 @@ Rectangle {
             highlighted: root.moreActive
             onClicked: moreMenu.open()
             background: Rectangle {
-                color: parent.highlighted ? Theme.primary : "transparent"
+                color: parent.highlighted ? Theme.glow : "transparent"
+                border.color: parent.highlighted ? Theme.accent : "transparent"
+                border.width: 1
                 radius: Theme.dimensions.radiusSm
             }
             contentItem: Text {
                 text: "More"
-                color: parent.highlighted ? Theme.background : Theme.text
+                color: parent.highlighted ? Theme.accent : Theme.text
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Theme.typography.sizeCaption
