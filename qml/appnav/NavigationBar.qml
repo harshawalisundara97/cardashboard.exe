@@ -1,133 +1,125 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
+import QtQuick.Controls.Basic
 import "../theme"
+import "../components"
 
-Rectangle {
+// Vertical navigation rail with an animated selection indicator.
+Item {
     id: root
 
-    property string currentPageName: "dashboard"
+    property string currentPageName: "home"
     signal navigateRequested(string pageName)
 
-    height: Theme.dimensions.navBarHeight
-    color: Theme.surface
+    implicitWidth: Theme.navRailWidth
+
+    readonly property var items: [
+        { page: "home", label: qsTr("Home"), icon: "home" },
+        { page: "navigation", label: qsTr("Navigate"), icon: "navigation" },
+        { page: "energy", label: qsTr("Energy"), icon: "energy" },
+        { page: "climate", label: qsTr("Climate"), icon: "climate" },
+        { page: "media", label: qsTr("Media"), icon: "media" },
+        { page: "vehicle", label: qsTr("Vehicle"), icon: "vehicle" },
+        { page: "settings", label: qsTr("Settings"), icon: "settings" }
+    ]
+
+    readonly property int currentIndex: {
+        for (let i = 0; i < items.length; ++i)
+            if (items[i].page === currentPageName)
+                return i
+        return 0
+    }
+    readonly property real itemHeight: Math.min(76, (height - 40) / items.length)
 
     Rectangle {
-        anchors.top: parent.top
-        anchors.left: parent.left
+        anchors.fill: parent
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "#0B0E15" }
+            GradientStop { position: 1.0; color: "#080A10" }
+        }
+    }
+    Rectangle {
         anchors.right: parent.right
-        height: 1
-        color: Theme.surfaceHighlight
-        opacity: 0.4
+        width: 1
+        height: parent.height
+        color: Theme.divider
     }
 
-    readonly property var mainItems: [
-        { label: "Dashboard", page: "dashboard" },
-        { label: "Media", page: "media" },
-        { label: "Radio", page: "radio" },
-        { label: "AC", page: "climate" },
-        { label: "Nav", page: "navigation" }
-    ]
-
-    readonly property var moreItems: [
-        { label: "Vehicle", page: "vehicle" },
-        { label: "Connectivity", page: "connectivity" },
-        { label: "Settings", page: "settings" }
-    ]
-
-    readonly property bool moreActive: moreItems.some(function (item) { return item.page === root.currentPageName })
-
-    RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: Theme.dimensions.spacingMd
-        anchors.rightMargin: Theme.dimensions.spacingMd
-        spacing: Theme.dimensions.spacingSm
+    Column {
+        id: column
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width
 
         Repeater {
-            model: root.mainItems
-            delegate: Button {
+            model: root.items
+            delegate: AbstractButton {
+                id: navButton
                 required property var modelData
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                flat: true
-                highlighted: root.currentPageName === modelData.page
-                onClicked: root.navigateRequested(modelData.page)
-                background: Rectangle {
-                    color: parent.highlighted ? Theme.glow : "transparent"
-                    border.color: parent.highlighted ? Theme.accent : "transparent"
-                    border.width: 1
-                    radius: Theme.dimensions.radiusSm
-                }
-                contentItem: Text {
-                    text: modelData.label
-                    color: parent.highlighted ? Theme.accent : Theme.text
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    font.pixelSize: Theme.typography.sizeCaption
-                    font.family: Theme.typography.fontFamily
-                }
-            }
-        }
+                required property int index
+                readonly property bool current: index === root.currentIndex
 
-        Button {
-            id: moreButton
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            flat: true
-            highlighted: root.moreActive
-            onClicked: moreMenu.open()
-            background: Rectangle {
-                color: parent.highlighted ? Theme.glow : "transparent"
-                border.color: parent.highlighted ? Theme.accent : "transparent"
-                border.width: 1
-                radius: Theme.dimensions.radiusSm
-            }
-            contentItem: Text {
-                text: "More"
-                color: parent.highlighted ? Theme.accent : Theme.text
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                font.pixelSize: Theme.typography.sizeCaption
-                font.family: Theme.typography.fontFamily
+                width: column.width
+                height: root.itemHeight
+                text: modelData.label
+                Accessible.name: text
+                Accessible.role: Accessible.PageTab
+                onClicked: root.navigateRequested(modelData.page)
+                background: Item {}
+
+                contentItem: Item {
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 5
+                        scale: navButton.pressed ? 0.9 : 1.0
+                        Behavior on scale { NumberAnimation { duration: Theme.durFast } }
+
+                        Icon {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            name: navButton.modelData.icon
+                            size: 24
+                            color: navButton.current ? Theme.accent : (navButton.hovered ? Theme.text : Theme.textSecondary)
+                            Behavior on color { ColorAnimation { duration: Theme.durMed } }
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: navButton.text
+                            color: navButton.current ? Theme.text : Theme.textTertiary
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.sizeMicro + 1
+                            font.weight: Font.DemiBold
+                            Behavior on color { ColorAnimation { duration: Theme.durMed } }
+                        }
+                    }
+                }
             }
         }
     }
 
-    Popup {
-        id: moreMenu
-        x: moreButton.x
-        y: -height - Theme.dimensions.spacingSm
-        width: 200
-        padding: Theme.dimensions.spacingSm
-        modal: true
-        focus: true
-        background: Rectangle {
-            color: Theme.surfaceElevated
-            radius: Theme.dimensions.radiusMd
-            border.color: Theme.border
+    // Selection indicator: glow pill + edge bar sliding between items
+    Item {
+        id: indicator
+        x: 0
+        y: column.y + root.currentIndex * root.itemHeight
+        width: parent.width
+        height: root.itemHeight
+        Behavior on y { SpringAnimation { spring: 3.2; damping: 0.32; mass: 0.8 } }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 64
+            height: root.itemHeight - 10
+            radius: Theme.radiusMd
+            color: Theme.alpha(Theme.accent, 0.10)
+            border.width: 1
+            border.color: Theme.alpha(Theme.accent, 0.22)
         }
-
-        contentItem: ColumnLayout {
-            spacing: Theme.dimensions.spacingXs
-
-            Repeater {
-                model: root.moreItems
-                delegate: Button {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    flat: true
-                    onClicked: {
-                        root.navigateRequested(modelData.page)
-                        moreMenu.close()
-                    }
-                    contentItem: Text {
-                        text: modelData.label
-                        color: Theme.text
-                        font.pixelSize: Theme.typography.sizeBody
-                        font.family: Theme.typography.fontFamily
-                    }
-                }
-            }
+        Rectangle {
+            x: 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 3
+            height: 28
+            radius: 1.5
+            color: Theme.accent
         }
     }
 }

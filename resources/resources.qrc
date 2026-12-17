@@ -1,39 +1,61 @@
 <RCC>
     <qresource prefix="/qml">
+        <file alias="CaptureRunner.qml">../qml/CaptureRunner.qml</file>
         <file alias="Main.qml">../qml/Main.qml</file>
-
-        <file alias="theme/qmldir">../qml/theme/qmldir</file>
-        <file alias="theme/Theme.qml">../qml/theme/Theme.qml</file>
-        <file alias="theme/Colors.qml">../qml/theme/Colors.qml</file>
-        <file alias="theme/Typography.qml">../qml/theme/Typography.qml</file>
-        <file alias="theme/Dimensions.qml">../qml/theme/Dimensions.qml</file>
-
         <file alias="appnav/AppNavigator.qml">../qml/appnav/AppNavigator.qml</file>
         <file alias="appnav/NavigationBar.qml">../qml/appnav/NavigationBar.qml</file>
-
-        <file alias="components/Card.qml">../qml/components/Card.qml</file>
-        <file alias="components/PageBackground.qml">../qml/components/PageBackground.qml</file>
-        <file alias="components/StatusIcon.qml">../qml/components/StatusIcon.qml</file>
-        <file alias="components/Speedometer.qml">../qml/components/Speedometer.qml</file>
-        <file alias="components/RpmMeter.qml">../qml/components/RpmMeter.qml</file>
-        <file alias="components/FuelGauge.qml">../qml/components/FuelGauge.qml</file>
-        <file alias="components/TemperatureGauge.qml">../qml/components/TemperatureGauge.qml</file>
-        <file alias="components/ToggleButton.qml">../qml/components/ToggleButton.qml</file>
-
-        <file alias="dashboard/DashboardPage.qml">../qml/dashboard/DashboardPage.qml</file>
-        <file alias="dashboard/VehicleStatus.qml">../qml/dashboard/VehicleStatus.qml</file>
-        <file alias="dashboard/WarningPanel.qml">../qml/dashboard/WarningPanel.qml</file>
-
-        <file alias="climate/TemperatureStepper.qml">../qml/climate/TemperatureStepper.qml</file>
-        <file alias="climate/FanControl.qml">../qml/climate/FanControl.qml</file>
-        <file alias="climate/AirDirectionControl.qml">../qml/climate/AirDirectionControl.qml</file>
-
-        <file alias="media/MediaPage.qml">../qml/media/MediaPage.qml</file>
-        <file alias="radio/RadioPage.qml">../qml/radio/RadioPage.qml</file>
+        <file alias="appnav/StatusBar.qml">../qml/appnav/StatusBar.qml</file>
+        <file alias="climate/CabinAirflow.qml">../qml/climate/CabinAirflow.qml</file>
         <file alias="climate/ClimatePage.qml">../qml/climate/ClimatePage.qml</file>
-        <file alias="connectivity/ConnectivityPage.qml">../qml/connectivity/ConnectivityPage.qml</file>
+        <file alias="climate/FanControl.qml">../qml/climate/FanControl.qml</file>
+        <file alias="climate/TemperatureDial.qml">../qml/climate/TemperatureDial.qml</file>
+        <file alias="components/ArcGauge.qml">../qml/components/ArcGauge.qml</file>
+        <file alias="components/BatteryBar.qml">../qml/components/BatteryBar.qml</file>
+        <file alias="components/CarTopView.qml">../qml/components/CarTopView.qml</file>
+        <file alias="components/GlassPanel.qml">../qml/components/GlassPanel.qml</file>
+        <file alias="components/Glow.qml">../qml/components/Glow.qml</file>
+        <file alias="components/Icon.qml">../qml/components/Icon.qml</file>
+        <file alias="components/IconButton.qml">../qml/components/IconButton.qml</file>
+        <file alias="components/IconPaths.js">../qml/components/IconPaths.js</file>
+        <file alias="components/PageBackground.qml">../qml/components/PageBackground.qml</file>
+        <file alias="components/PillButton.qml">../qml/components/PillButton.qml</file>
+        <file alias="components/SectionLabel.qml">../qml/components/SectionLabel.qml</file>
+        <file alias="components/SegmentedControl.qml">../qml/components/SegmentedControl.qml</file>
+        <file alias="components/SettingRow.qml">../qml/components/SettingRow.qml</file>
+        <file alias="components/SimBadge.qml">../qml/components/SimBadge.qml</file>
+        <file alias="components/Sparkline.qml">../qml/components/Sparkline.qml</file>
+        <file alias="components/StatTile.qml">../qml/components/StatTile.qml</file>
+        <file alias="components/ThemedSlider.qml">../qml/components/ThemedSlider.qml</file>
+        <file alias="components/Toast.qml">../qml/components/Toast.qml</file>
+        <file alias="components/ToggleSwitch.qml">../qml/components/ToggleSwitch.qml</file>
+        <file alias="components/ToggleTile.qml">../qml/components/ToggleTile.qml</file>
+        <file alias="energy/ChargeControls.qml">../qml/energy/ChargeControls.qml</file>
+        <file alias="energy/ChargeHistory.qml">../qml/energy/ChargeHistory.qml</file>
+        <file alias="energy/ChargeSchedule.qml">../qml/energy/ChargeSchedule.qml</file>
+        <file alias="energy/ChargingRing.qml">../qml/energy/ChargingRing.qml</file>
+        <file alias="energy/ConsumptionPanel.qml">../qml/energy/ConsumptionPanel.qml</file>
+        <file alias="energy/EnergyPage.qml">../qml/energy/EnergyPage.qml</file>
+        <file alias="home/DriveModeSelector.qml">../qml/home/DriveModeSelector.qml</file>
+        <file alias="home/EnergySummary.qml">../qml/home/EnergySummary.qml</file>
+        <file alias="home/GearSelector.qml">../qml/home/GearSelector.qml</file>
+        <file alias="home/HomePage.qml">../qml/home/HomePage.qml</file>
+        <file alias="home/MiniPlayer.qml">../qml/home/MiniPlayer.qml</file>
+        <file alias="home/NextTurnCard.qml">../qml/home/NextTurnCard.qml</file>
+        <file alias="home/PedalControls.qml">../qml/home/PedalControls.qml</file>
+        <file alias="home/PowerMeter.qml">../qml/home/PowerMeter.qml</file>
+        <file alias="home/RoadScene.qml">../qml/home/RoadScene.qml</file>
+        <file alias="media/AlbumArt.qml">../qml/media/AlbumArt.qml</file>
+        <file alias="media/EqualizerBars.qml">../qml/media/EqualizerBars.qml</file>
+        <file alias="media/MediaPage.qml">../qml/media/MediaPage.qml</file>
+        <file alias="navigation/ChargerPanel.qml">../qml/navigation/ChargerPanel.qml</file>
+        <file alias="navigation/CityMap.qml">../qml/navigation/CityMap.qml</file>
+        <file alias="navigation/ManeuverPanel.qml">../qml/navigation/ManeuverPanel.qml</file>
         <file alias="navigation/NavigationPage.qml">../qml/navigation/NavigationPage.qml</file>
-        <file alias="vehicle/VehiclePage.qml">../qml/vehicle/VehiclePage.qml</file>
+        <file alias="navigation/SearchPanel.qml">../qml/navigation/SearchPanel.qml</file>
+        <file alias="navigation/TripBar.qml">../qml/navigation/TripBar.qml</file>
         <file alias="settings/SettingsPage.qml">../qml/settings/SettingsPage.qml</file>
+        <file alias="theme/Theme.qml">../qml/theme/Theme.qml</file>
+        <file alias="theme/qmldir">../qml/theme/qmldir</file>
+        <file alias="vehicle/VehiclePage.qml">../qml/vehicle/VehiclePage.qml</file>
     </qresource>
 </RCC>

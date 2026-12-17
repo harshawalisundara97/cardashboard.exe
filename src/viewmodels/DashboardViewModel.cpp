@@ -1,105 +1,60 @@
 #include "DashboardViewModel.h"
 
 namespace {
-constexpr double kLowFuelThreshold = 15.0;
-constexpr double kHighTempThreshold = 115.0;
-constexpr double kLowBatteryThreshold = 11.8;
+constexpr double kLowBatteryPercent = 20.0;
+constexpr double kCriticalBatteryPercent = 8.0;
+constexpr double kHighBatteryTempC = 45.0;
 }
 
 DashboardViewModel::DashboardViewModel(VehicleService *vehicleService, QObject *parent)
     : QObject(parent)
     , m_vehicleService(vehicleService)
 {
-    VehicleState *state = m_vehicleService->vehicleState();
-
-    connect(state, &VehicleState::speedChanged, this, &DashboardViewModel::speedChanged);
-    connect(state, &VehicleState::rpmChanged, this, &DashboardViewModel::rpmChanged);
-    connect(state, &VehicleState::gearChanged, this, &DashboardViewModel::gearChanged);
-    connect(state, &VehicleState::odometerChanged, this, &DashboardViewModel::odometerChanged);
-
-    connect(state, &VehicleState::fuelLevelChanged, this, [this]() {
-        emit fuelLevelChanged();
-        updateWarnings();
+    connect(m_vehicleService->vehicleState(), &VehicleState::changed, this, &DashboardViewModel::updateWarnings);
+    connect(m_vehicleService, &VehicleService::notice, this, [this](const QString &message) {
+        m_lastNotice = message;
+        emit noticePosted(message);
     });
-    connect(state, &VehicleState::engineTemperatureChanged, this, [this]() {
-        emit engineTemperatureChanged();
-        updateWarnings();
+
+    // Rolling one-minute power trace (1 sample per second) for the energy charts.
+    for (int i = 0; i < 60; ++i)
+        m_powerHistory.append(0.0);
+    m_sampleTimer.setInterval(1000);
+    connect(&m_sampleTimer, &QTimer::timeout, this, [this]() {
+        m_powerHistory.removeFirst();
+        m_powerHistory.append(m_vehicleService->vehicleState()->powerKw());
+        emit powerHistoryChanged();
     });
-    connect(state, &VehicleState::batteryVoltageChanged, this, [this]() {
-        emit batteryVoltageChanged();
-        updateWarnings();
-    });
+    m_sampleTimer.start();
 }
 
-double DashboardViewModel::speed() const
-{
-    return m_vehicleService->vehicleState()->speed();
-}
+VehicleState *DashboardViewModel::vehicle() const { return m_vehicleService->vehicleState(); }
+bool DashboardViewModel::simulated() const { return m_vehicleService->isSimulated(); }
 
-int DashboardViewModel::rpm() const
-{
-    return m_vehicleService->vehicleState()->rpm();
-}
-
-double DashboardViewModel::fuelLevel() const
-{
-    return m_vehicleService->vehicleState()->fuelLevel();
-}
-
-double DashboardViewModel::engineTemperature() const
-{
-    return m_vehicleService->vehicleState()->engineTemperature();
-}
-
-double DashboardViewModel::batteryVoltage() const
-{
-    return m_vehicleService->vehicleState()->batteryVoltage();
-}
-
-QString DashboardViewModel::gear() const
-{
-    return m_vehicleService->vehicleState()->gear();
-}
-
-double DashboardViewModel::odometer() const
-{
-    return m_vehicleService->vehicleState()->odometer();
-}
-
-bool DashboardViewModel::lowFuelWarning() const
-{
-    return m_lowFuelWarning;
-}
-
-bool DashboardViewModel::highTempWarning() const
-{
-    return m_highTempWarning;
-}
-
-bool DashboardViewModel::lowBatteryWarning() const
-{
-    return m_lowBatteryWarning;
-}
+void DashboardViewModel::setThrottle(double amount) { m_vehicleService->dataSource()->setThrottle(amount); }
+void DashboardViewModel::setBrake(double amount) { m_vehicleService->dataSource()->setBrake(amount); }
+void DashboardViewModel::selectGear(const QString &gear) { m_vehicleService->dataSource()->selectGear(gear); }
+void DashboardViewModel::setDriveMode(const QString &mode) { m_vehicleService->dataSource()->setDriveMode(mode); }
+void DashboardViewModel::setRegenLevel(int level) { m_vehicleService->dataSource()->setRegenLevel(level); }
+void DashboardViewModel::setDemoDrive(bool enabled) { m_vehicleService->dataSource()->setDemoDrive(enabled); }
 
 void DashboardViewModel::updateWarnings()
 {
-    VehicleState *state = m_vehicleService->vehicleState();
+    const VehicleState *state = m_vehicleService->vehicleState();
+    const bool low = state->batteryPercent() < kLowBatteryPercent;
+    const bool critical = state->batteryPercent() < kCriticalBatteryPercent;
+    const bool hot = state->batteryTemp() > kHighBatteryTempC;
+    if (low == m_lowBattery && critical == m_criticalBattery && hot == m_batteryTemp)
+        return;
+    m_lowBattery = low;
+    m_criticalBattery = critical;
+    m_batteryTemp = hot;
+    emit warningsChanged();
+}
 
-    const bool lowFuel = state->fuelLevel() <= kLowFuelThreshold;
-    if (lowFuel != m_lowFuelWarning) {
-        m_lowFuelWarning = lowFuel;
-        emit lowFuelWarningChanged();
-    }
-
-    const bool highTemp = state->engineTemperature() >= kHighTempThreshold;
-    if (highTemp != m_highTempWarning) {
-        m_highTempWarning = highTemp;
-        emit highTempWarningChanged();
-    }
-
-    const bool lowBattery = state->batteryVoltage() <= kLowBatteryThreshold;
-    if (lowBattery != m_lowBatteryWarning) {
-        m_lowBatteryWarning = lowBattery;
-        emit lowBatteryWarningChanged();
-    }
+double DashboardViewModel::rangeForMode(const QString &mode) const
+{
+    const VehicleState *s = m_vehicleService->vehicleState();
+    const double neutral = s->avgConsumption() / consumptionFactorForMode(s->driveMode());
+    return s->batteryEnergyKwh() / (neutral * consumptionFactorForMode(mode) / 100.0);
 }

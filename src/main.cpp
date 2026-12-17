@@ -1,7 +1,14 @@
 #include "simulation/VehicleSimulator.h"
 #include "services/vehicle/VehicleService.h"
+#include "viewmodels/ChargingViewModel.h"
+#include "viewmodels/ClimateViewModel.h"
 #include "viewmodels/DashboardViewModel.h"
+#include "viewmodels/MediaViewModel.h"
+#include "viewmodels/NavigationViewModel.h"
+#include "viewmodels/SettingsViewModel.h"
+#include "viewmodels/VehicleControlsViewModel.h"
 
+#include <QCommandLineParser>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -15,13 +22,36 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("SmartCarDashboard"));
     QGuiApplication::setOrganizationName(QStringLiteral("SmartCarDashboard"));
 
+    QCommandLineParser parser;
+    parser.addHelpOption();
+    QCommandLineOption captureOption(QStringLiteral("capture"),
+        QStringLiteral("Visit every screen, save a PNG of each into <dir>, then quit."),
+        QStringLiteral("dir"));
+    parser.addOption(captureOption);
+    parser.process(app);
+
     auto *simulator = new VehicleSimulator(&app);
     auto *vehicleService = new VehicleService(simulator, &app);
     auto *dashboardViewModel = new DashboardViewModel(vehicleService, &app);
+    auto *chargingViewModel = new ChargingViewModel(vehicleService, &app);
+    auto *climateViewModel = new ClimateViewModel(vehicleService, &app);
+    auto *mediaViewModel = new MediaViewModel(&app);
+    auto *navigationViewModel = new NavigationViewModel(vehicleService, &app);
+    auto *vehicleControls = new VehicleControlsViewModel(vehicleService, &app);
+    auto *settingsViewModel = new SettingsViewModel(vehicleService, &app);
 
     QQmlApplicationEngine engine;
     engine.addImportPath(QStringLiteral(":/qml"));
-    engine.rootContext()->setContextProperty(QStringLiteral("dashboardViewModel"), dashboardViewModel);
+    QQmlContext *context = engine.rootContext();
+    context->setContextProperty(QStringLiteral("vehicle"), vehicleService->vehicleState());
+    context->setContextProperty(QStringLiteral("dashboardViewModel"), dashboardViewModel);
+    context->setContextProperty(QStringLiteral("chargingViewModel"), chargingViewModel);
+    context->setContextProperty(QStringLiteral("climateViewModel"), climateViewModel);
+    context->setContextProperty(QStringLiteral("mediaViewModel"), mediaViewModel);
+    context->setContextProperty(QStringLiteral("navigationViewModel"), navigationViewModel);
+    context->setContextProperty(QStringLiteral("vehicleControls"), vehicleControls);
+    context->setContextProperty(QStringLiteral("settingsViewModel"), settingsViewModel);
+    context->setContextProperty(QStringLiteral("captureDirectory"), parser.value(captureOption));
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed,

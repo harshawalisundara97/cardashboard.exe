@@ -4,57 +4,56 @@
 
 #include <QObject>
 #include <QString>
+#include <QTimer>
+#include <QVariantList>
 
+// Driving controls and derived driver warnings for the cockpit (Home) screen.
+// Raw telemetry is read from `vehicle` (VehicleState); this view model owns
+// interpretation (warnings) and routes driver input to the vehicle service.
 class DashboardViewModel : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(double speed READ speed NOTIFY speedChanged)
-    Q_PROPERTY(int rpm READ rpm NOTIFY rpmChanged)
-    Q_PROPERTY(double fuelLevel READ fuelLevel NOTIFY fuelLevelChanged)
-    Q_PROPERTY(double engineTemperature READ engineTemperature NOTIFY engineTemperatureChanged)
-    Q_PROPERTY(double batteryVoltage READ batteryVoltage NOTIFY batteryVoltageChanged)
-    Q_PROPERTY(QString gear READ gear NOTIFY gearChanged)
-    Q_PROPERTY(double odometer READ odometer NOTIFY odometerChanged)
-
-    Q_PROPERTY(bool lowFuelWarning READ lowFuelWarning NOTIFY lowFuelWarningChanged)
-    Q_PROPERTY(bool highTempWarning READ highTempWarning NOTIFY highTempWarningChanged)
-    Q_PROPERTY(bool lowBatteryWarning READ lowBatteryWarning NOTIFY lowBatteryWarningChanged)
+    Q_PROPERTY(VehicleState *vehicle READ vehicle CONSTANT)
+    Q_PROPERTY(bool simulated READ simulated CONSTANT)
+    Q_PROPERTY(bool lowBatteryWarning READ lowBatteryWarning NOTIFY warningsChanged)
+    Q_PROPERTY(bool criticalBatteryWarning READ criticalBatteryWarning NOTIFY warningsChanged)
+    Q_PROPERTY(bool batteryTempWarning READ batteryTempWarning NOTIFY warningsChanged)
+    Q_PROPERTY(QString lastNotice READ lastNotice NOTIFY noticePosted)
+    Q_PROPERTY(QVariantList powerHistory READ powerHistory NOTIFY powerHistoryChanged)
 
 public:
     explicit DashboardViewModel(VehicleService *vehicleService, QObject *parent = nullptr);
 
-    double speed() const;
-    int rpm() const;
-    double fuelLevel() const;
-    double engineTemperature() const;
-    double batteryVoltage() const;
-    QString gear() const;
-    double odometer() const;
+    VehicleState *vehicle() const;
+    bool simulated() const;
+    bool lowBatteryWarning() const { return m_lowBattery; }
+    bool criticalBatteryWarning() const { return m_criticalBattery; }
+    bool batteryTempWarning() const { return m_batteryTemp; }
+    QString lastNotice() const { return m_lastNotice; }
+    QVariantList powerHistory() const { return m_powerHistory; }
 
-    bool lowFuelWarning() const;
-    bool highTempWarning() const;
-    bool lowBatteryWarning() const;
+    Q_INVOKABLE void setThrottle(double amount);
+    Q_INVOKABLE void setBrake(double amount);
+    Q_INVOKABLE void selectGear(const QString &gear);
+    Q_INVOKABLE void setDriveMode(const QString &mode);
+    Q_INVOKABLE void setRegenLevel(int level);
+    Q_INVOKABLE void setDemoDrive(bool enabled);
+    Q_INVOKABLE double rangeForMode(const QString &mode) const;
 
 signals:
-    void speedChanged();
-    void rpmChanged();
-    void fuelLevelChanged();
-    void engineTemperatureChanged();
-    void batteryVoltageChanged();
-    void gearChanged();
-    void odometerChanged();
-
-    void lowFuelWarningChanged();
-    void highTempWarningChanged();
-    void lowBatteryWarningChanged();
+    void warningsChanged();
+    void noticePosted(const QString &message);
+    void powerHistoryChanged();
 
 private:
     void updateWarnings();
 
     VehicleService *m_vehicleService;
-
-    bool m_lowFuelWarning = false;
-    bool m_highTempWarning = false;
-    bool m_lowBatteryWarning = false;
+    bool m_lowBattery = false;
+    bool m_criticalBattery = false;
+    bool m_batteryTemp = false;
+    QString m_lastNotice;
+    QVariantList m_powerHistory;
+    QTimer m_sampleTimer;
 };
