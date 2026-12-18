@@ -56,6 +56,7 @@ GlassPanel {
                     color: Theme.text
                     font.family: Theme.numberFamily
                     font.pixelSize: 34
+                    renderType: Theme.displayTextRenderType
                     font.weight: Font.Light
                 }
                 Text {

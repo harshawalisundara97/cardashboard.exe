@@ -28,6 +28,13 @@ int main(int argc, char *argv[])
         QStringLiteral("Visit every screen, save a PNG of each into <dir>, then quit."),
         QStringLiteral("dir"));
     parser.addOption(captureOption);
+    QCommandLineOption showcaseOption(QStringLiteral("showcase"),
+        QStringLiteral("Stage presentable states, save portfolio screenshots into <dir>, then quit."),
+        QStringLiteral("dir"));
+    parser.addOption(showcaseOption);
+    QCommandLineOption showcaseHoldOption(QStringLiteral("showcase-hold"),
+        QStringLiteral("With --showcase, pause 15 s on each staged screen for visual review."));
+    parser.addOption(showcaseHoldOption);
     parser.process(app);
 
     auto *simulator = new VehicleSimulator(&app);
@@ -52,6 +59,8 @@ int main(int argc, char *argv[])
     context->setContextProperty(QStringLiteral("vehicleControls"), vehicleControls);
     context->setContextProperty(QStringLiteral("settingsViewModel"), settingsViewModel);
     context->setContextProperty(QStringLiteral("captureDirectory"), parser.value(captureOption));
+    context->setContextProperty(QStringLiteral("showcaseDirectory"), parser.value(showcaseOption));
+    context->setContextProperty(QStringLiteral("showcaseHoldMs"), parser.isSet(showcaseHoldOption) ? 15000 : 0);
 
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed,

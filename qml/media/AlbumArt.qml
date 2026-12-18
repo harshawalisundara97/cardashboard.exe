@@ -91,6 +91,7 @@ Item {
             elide: Text.ElideRight
             font.family: root.isStation ? Theme.numberFamily : Theme.fontFamily
             font.pixelSize: root.isStation ? art.width * 0.2 : art.width * 0.07
+            renderType: Theme.displayTextRenderType
             font.weight: root.isStation ? Font.Thin : Font.Bold
             font.letterSpacing: root.isStation ? -2 : 0.5
         }

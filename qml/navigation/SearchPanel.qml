@@ -21,7 +21,9 @@ GlassPanel {
 
     padding: Theme.spacingMd
     radius: Theme.radiusLg
-    implicitHeight: expanded ? Math.min(460, 64 + 48 + results.length * 58) : 64 + 48
+    // Collapsed: search field plus however many rows the quick chips wrap to.
+    implicitHeight: expanded ? Math.min(460, 64 + 48 + results.length * 58)
+                             : padding * 2 + 44 + Theme.spacingMd + chips.implicitHeight
     Behavior on implicitHeight { NumberAnimation { duration: Theme.durMed; easing.type: Easing.OutCubic } }
     clip: true
 
@@ -53,6 +55,7 @@ GlassPanel {
         }
 
         Flow {
+            id: chips
             Layout.fillWidth: true
             spacing: Theme.spacingSm
             visible: !root.expanded

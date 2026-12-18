@@ -174,6 +174,7 @@ Item {
             color: Theme.text
             font.family: Theme.numberFamily
             font.pixelSize: 28
+            renderType: Theme.displayTextRenderType
             font.weight: Font.Light
         }
     }
@@ -189,6 +190,7 @@ Item {
             color: Theme.text
             font.family: Theme.numberFamily
             font.pixelSize: 28
+            renderType: Theme.displayTextRenderType
             font.weight: Font.Light
         }
     }

@@ -89,4 +89,10 @@ ApplicationWindow {
         source: "CaptureRunner.qml"
         onLoaded: item.start(shell, appNavigator, captureDirectory)
     }
+
+    Loader {
+        active: showcaseDirectory.length > 0
+        source: "ShowcaseRunner.qml"
+        onLoaded: item.start(shell, appNavigator, showcaseDirectory)
+    }
 }

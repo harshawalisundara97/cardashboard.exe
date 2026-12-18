@@ -49,8 +49,9 @@ QtObject {
     }
 
     // Typography
-    readonly property string fontFamily: "Avenir Next"
-    readonly property string numberFamily: "Helvetica Neue"
+    // Avenir Next / Helvetica Neue ship with macOS; Windows uses its system UI font.
+    readonly property string fontFamily: Qt.platform.os === "windows" ? "Segoe UI" : "Avenir Next"
+    readonly property string numberFamily: Qt.platform.os === "windows" ? "Segoe UI" : "Helvetica Neue"
     readonly property int sizeHero: 148
     readonly property int sizeDisplay: 60
     readonly property int sizeTitle: 30
@@ -58,6 +59,11 @@ QtObject {
     readonly property int sizeBody: 15
     readonly property int sizeCaption: 12
     readonly property int sizeMicro: 10
+
+    // Large numerals (hero speed, battery, temperatures, stat values) use the
+    // GPU curve rasterizer: the default distance-field renderer distorts thin
+    // strokes at large sizes. Body and caption text keep the default renderer.
+    readonly property int displayTextRenderType: Text.CurveRendering
 
     // Spacing & shape
     readonly property int spacingXs: 4

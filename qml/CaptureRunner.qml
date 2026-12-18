@@ -24,16 +24,18 @@ Item {
 
     function grab(name) {
         const path = directory + "/" + String(++shot).padStart(2, "0") + "-" + name + ".png"
-        window.grabToImage(function (result) {
+        const queued = window.grabToImage(function (result) {
             console.log("CAPTURE", result.saveToFile(path) ? "saved" : "FAILED", path)
         })
+        if (!queued)
+            console.log("CAPTURE FAILED (window not exposed)", path)
     }
 
     // Each entry: [action, delay before the next step (ms)]
     readonly property var script: [
-        [function () { check("demo drive moves the car", vehicle.speed > 5, vehicle.speed.toFixed(1) + " km/h"); grab("home-driving") }, 500],
+        [function () { check("demo drive moves the car", vehicle.speed > 5, vehicle.speed.toFixed(1) + " km/h gear=" + vehicle.gear + " demo=" + vehicle.demoDrive + " odo=" + vehicle.odometer.toFixed(3)); grab("home-driving") }, 500],
         [function () { dashboardViewModel.setDriveMode("Sport") }, 1500],
-        [function () { check("sport mode applied", vehicle.driveMode === "Sport" && vehicle.maxPowerKw === 340); grab("home-sport-mode") }, 500],
+        [function () { check("sport mode applied", vehicle.driveMode === "Sport" && vehicle.maxPowerKw === 340, vehicle.driveMode + " " + vehicle.maxPowerKw); grab("home-sport-mode") }, 500],
         [function () { navigationViewModel.navigateTo("Harbor Market", 5600, 3200); navigator.navigate("navigation") }, 2500],
         [function () { check("route planned", navigationViewModel.routeActive && navigationViewModel.maneuvers.length > 0, navigationViewModel.remainingKm.toFixed(2) + " km"); grab("navigation-route") }, 500],
         [function () { navigator.navigate("climate"); climateViewModel.airflow = "both"; climateViewModel.cycleSeatHeat(true) }, 2500],

@@ -35,6 +35,7 @@ Item {
         // Left: speed, gear, power, modes, pedals
         ColumnLayout {
             Layout.preferredWidth: root.width * 0.29
+            Layout.fillWidth: false   // nested layouts fill by default and would starve the centre column
             Layout.fillHeight: true
             spacing: Theme.spacingLg
 
@@ -58,6 +59,7 @@ Item {
                     color: Theme.text
                     font.family: Theme.numberFamily
                     font.pixelSize: Math.min(Theme.sizeHero, root.height * 0.2)
+                    renderType: Theme.displayTextRenderType
                     font.weight: Font.Thin
                     font.letterSpacing: -4
                 }

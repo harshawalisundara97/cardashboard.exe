@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/qml">
         <file alias="CaptureRunner.qml">../qml/CaptureRunner.qml</file>
+        <file alias="ShowcaseRunner.qml">../qml/ShowcaseRunner.qml</file>
         <file alias="Main.qml">../qml/Main.qml</file>
         <file alias="appnav/AppNavigator.qml">../qml/appnav/AppNavigator.qml</file>
         <file alias="appnav/NavigationBar.qml">../qml/appnav/NavigationBar.qml</file>

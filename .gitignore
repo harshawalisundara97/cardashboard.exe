@@ -11,3 +11,7 @@ Makefile.*
 *.pro.user.*
 .qmake.stash
 .DS_Store
+
+# Release binaries are built by scripts/package-macos.sh and CI; publish them via GitHub Releases
+release/**/*.zip
+release/**/*.app

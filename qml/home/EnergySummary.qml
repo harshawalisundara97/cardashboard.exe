@@ -46,6 +46,7 @@ GlassPanel {
                 color: root.levelColor
                 font.family: Theme.numberFamily
                 font.pixelSize: 64
+                renderType: Theme.displayTextRenderType
                 font.weight: Font.Thin
                 Behavior on color { ColorAnimation { duration: Theme.durMed } }
             }
@@ -55,6 +56,7 @@ GlassPanel {
                 color: Theme.textSecondary
                 font.family: Theme.numberFamily
                 font.pixelSize: 24
+                renderType: Theme.displayTextRenderType
                 font.weight: Font.Light
             }
             Item { Layout.fillWidth: true }
@@ -66,6 +68,7 @@ GlassPanel {
                     color: Theme.text
                     font.family: Theme.numberFamily
                     font.pixelSize: 34
+                    renderType: Theme.displayTextRenderType
                     font.weight: Font.Light
                 }
                 Text {

@@ -24,6 +24,7 @@ GlassPanel {
             color: Theme.text
             font.family: Theme.numberFamily
             font.pixelSize: 26
+            renderType: Theme.displayTextRenderType
             font.weight: Font.Light
         }
         IconButton { iconName: "plus"; text: qsTr("Later"); implicitWidth: 40; implicitHeight: 40; iconSize: 18; onClicked: stepper.step(15) }
@@ -76,6 +77,7 @@ GlassPanel {
                         required property int index
                         readonly property bool on: chargingViewModel.scheduleDays[index] === true
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 40   // equal shares, not sized by the letter
                         Layout.preferredHeight: 42
                         text: root.dayNames[index]
                         Accessible.name: text

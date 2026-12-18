@@ -40,6 +40,9 @@ Item {
                     font.weight: Font.Medium
                 }
                 SimBadge { visible: root.simulated }
+                // Lets the text column absorb spare width when there is no description,
+                // so the control stays right-aligned.
+                Item { Layout.fillWidth: true }
             }
             Text {
                 visible: root.description.length > 0

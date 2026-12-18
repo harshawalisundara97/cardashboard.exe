@@ -68,6 +68,7 @@ ColumnLayout {
                 color: root.tempColor
                 font.family: Theme.numberFamily
                 font.pixelSize: 76
+                renderType: Theme.displayTextRenderType
                 font.weight: Font.Thin
                 Behavior on color { ColorAnimation { duration: Theme.durMed } }
             }
@@ -78,6 +79,7 @@ ColumnLayout {
                 color: root.tempColor
                 font.family: Theme.numberFamily
                 font.pixelSize: 36
+                renderType: Theme.displayTextRenderType
                 font.weight: Font.Light
             }
         }

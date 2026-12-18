@@ -22,6 +22,7 @@ Column {
             color: root.valueColor
             font.family: Theme.numberFamily
             font.pixelSize: root.valueSize
+            renderType: Theme.displayTextRenderType
             font.weight: Font.Light
             Behavior on color { ColorAnimation { duration: Theme.durMed } }
         }

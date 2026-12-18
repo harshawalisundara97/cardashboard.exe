@@ -61,11 +61,13 @@ RowLayout {
 
             SectionLabel { text: qsTr("Energy flow now") }
             Repeater {
-                model: [ { label: qsTr("Drive motors"), value: root.drivePower, color: Theme.accent },
-                         { label: qsTr("Climate & electronics"), value: root.auxPower, color: Theme.warm },
-                         { label: qsTr("Regeneration"), value: root.regenPower, color: Theme.regen } ]
+                // Static model so the rows persist (and animate) while the values update.
+                model: [ { label: qsTr("Drive motors"), key: "drivePower", color: Theme.accent },
+                         { label: qsTr("Climate & electronics"), key: "auxPower", color: Theme.warm },
+                         { label: qsTr("Regeneration"), key: "regenPower", color: Theme.regen } ]
                 delegate: RowLayout {
                     required property var modelData
+                    readonly property real value: root[modelData.key]
                     Layout.fillWidth: true
                     spacing: Theme.spacingMd
                     Text { Layout.preferredWidth: 170; text: modelData.label; color: Theme.textSecondary; font.family: Theme.fontFamily; font.pixelSize: Theme.sizeCaption + 1 }
@@ -74,14 +76,14 @@ RowLayout {
                         Layout.preferredHeight: 8
                         Rectangle { anchors.fill: parent; radius: 4; color: Theme.glassFill }
                         Rectangle {
-                            width: parent.width * Math.min(1, modelData.value / root.flowMax)
+                            width: parent.width * Math.min(1, value / root.flowMax)
                             height: parent.height
                             radius: 4
                             color: modelData.color
                             Behavior on width { SmoothedAnimation { velocity: 300 } }
                         }
                     }
-                    Text { Layout.preferredWidth: 70; horizontalAlignment: Text.AlignRight; text: qsTr("%1 kW").arg(modelData.value.toFixed(1)); color: Theme.text; font.family: Theme.numberFamily; font.pixelSize: Theme.sizeCaption + 1 }
+                    Text { Layout.preferredWidth: 70; horizontalAlignment: Text.AlignRight; text: qsTr("%1 kW").arg(value.toFixed(1)); color: Theme.text; font.family: Theme.numberFamily; font.pixelSize: Theme.sizeCaption + 1 }
                 }
             }
         }
@@ -89,6 +91,7 @@ RowLayout {
 
     ColumnLayout {
         Layout.preferredWidth: Math.max(340, root.width * 0.36)
+        Layout.fillWidth: false   // nested layouts fill by default and would starve the power panel
         Layout.fillHeight: true
         spacing: Theme.spacingXl
 

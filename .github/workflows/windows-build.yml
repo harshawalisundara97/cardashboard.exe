@@ -1,0 +1,154 @@
+# Builds SmartCarDashboard for Windows 10/11 x64 (Qt 6.10.2, MSVC 2022, Release),
+# deploys the Qt runtime with windeployqt, smoke-tests the packaged app with
+# the system PATH only (no Qt installed), and publishes:
+#   - SmartCarDashboard-Windows-x64.zip           (portable, unzip and run)
+#   - SmartCarDashboard-Windows-x64-Setup.exe     (Inno Setup installer)
+# Both are attached to the workflow run as artifacts, and to a GitHub Release
+# when a tag like v1.0.0 is pushed.
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed only to attach files to a release on tag pushes
+
+env:
+  QT_VERSION: '6.10.2'
+  APP_NAME: SmartCarDashboard
+  DIST_DIR: dist\SmartCarDashboard
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Set up MSVC (x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure (qmake, Release)
+        shell: cmd
+        run: |
+          mkdir build-win
+          cd build-win
+          qmake ..\SmartCarDashboard.pro "CONFIG-=debug_and_release" "CONFIG-=debug" "CONFIG+=release"
+
+      - name: Build
+        shell: cmd
+        run: |
+          cd build-win
+          nmake
+
+      - name: Deploy Qt runtime (windeployqt)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:DIST_DIR | Out-Null
+          $exe = Get-ChildItem build-win -Recurse -Filter "$env:APP_NAME.exe" | Select-Object -First 1
+          if (-not $exe) { throw 'Built executable not found' }
+          Copy-Item $exe.FullName $env:DIST_DIR\
+          # QML is compiled into the executable's resources, so point
+          # windeployqt at the source tree to find the imported modules.
+          windeployqt --release --qmldir qml --no-translations --no-compiler-runtime `
+            --no-system-d3d-compiler --no-opengl-sw "$env:DIST_DIR\$env:APP_NAME.exe"
+          # App-local MSVC runtime so no Visual C++ Redistributable install is needed.
+          $crt = Get-ChildItem "$env:VCToolsRedistDir\x64" -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+          if (-not $crt) { throw "MSVC CRT redist folder not found under $env:VCToolsRedistDir" }
+          Copy-Item "$($crt.FullName)\*.dll" $env:DIST_DIR\
+          Copy-Item release\windows\README-Windows.txt $env:DIST_DIR\
+          Get-ChildItem $env:DIST_DIR | Format-Table Name, Length
+
+      - name: Verify deployment contents
+        shell: pwsh
+        run: |
+          $required = @(
+            'SmartCarDashboard.exe', 'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Qml.dll', 'Qt6Quick.dll',
+            'Qt6QuickControls2.dll', 'Qt6QuickShapes.dll', 'Qt6QuickParticles.dll',
+            'platforms\qwindows.dll', 'vcruntime140.dll', 'msvcp140.dll', 'README-Windows.txt',
+            'qml\QtQuick\Controls\Basic', 'qml\QtQuick\Layouts', 'qml\QtQuick\Shapes', 'qml\QtQuick\Particles'
+          )
+          $missing = $required | Where-Object { -not (Test-Path (Join-Path $env:DIST_DIR $_)) }
+          if ($missing) { throw "Missing from package: $($missing -join ', ')" }
+          Write-Host "All required runtime files present."
+
+      - name: Create ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path $env:DIST_DIR -DestinationPath "$env:APP_NAME-Windows-x64.zip" -Force
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue)) { choco install innosetup -y --no-progress }
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '1.0.0' }
+          & $iscc "/DAppVersion=$version" "/DSourceDir=$((Resolve-Path $env:DIST_DIR).Path)" "/O$PWD" release\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartCarDashboard-Windows-x64
+          path: SmartCarDashboard-Windows-x64.zip
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartCarDashboard-Windows-x64-Setup
+          path: SmartCarDashboard-Windows-x64-Setup.exe
+
+      - name: Smoke test packaged app (no Qt on PATH)
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          # Run the scripted --capture tour from the package with a clean PATH,
+          # proving the ZIP does not depend on the Qt install used to build it.
+          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
+          Remove-Item Env:QML2_IMPORT_PATH, Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
+          $env:QT_FORCE_STDERR_LOGGING = '1'
+          $shots = Join-Path $env:RUNNER_TEMP 'capture'
+          New-Item -ItemType Directory -Force -Path $shots | Out-Null
+          $exe = Join-Path (Resolve-Path $env:DIST_DIR) "$env:APP_NAME.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList '--capture', $shots -PassThru `
+                 -RedirectStandardError "$env:RUNNER_TEMP\app.log" -RedirectStandardOutput "$env:RUNNER_TEMP\app.out"
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'App did not finish the capture tour in time' }
+          $log = Get-Content "$env:RUNNER_TEMP\app.log" -Raw
+          Write-Host $log
+          if ($log -notmatch 'CAPTURE_DONE') { throw 'Capture tour did not complete' }
+          if ($log -match 'CHECK FAIL') { throw 'A behaviour check failed' }
+          $count = (Get-ChildItem $shots -Filter *.png).Count
+          Write-Host "Screens captured on Windows: $count"
+          if ($count -lt 10) { throw "Expected at least 10 screenshots, got $count" }
+
+      - name: Upload Windows screenshots from smoke test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-test-screenshots
+          path: ${{ runner.temp }}\capture
+          if-no-files-found: ignore
+
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            SmartCarDashboard-Windows-x64.zip
+            SmartCarDashboard-Windows-x64-Setup.exe

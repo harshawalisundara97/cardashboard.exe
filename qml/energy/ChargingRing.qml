@@ -138,6 +138,7 @@ Item {
                 color: Theme.text
                 font.family: Theme.numberFamily
                 font.pixelSize: Math.min(110, root.width * 0.26)
+                renderType: Theme.displayTextRenderType
                 font.weight: Font.Thin
             }
             Text {
@@ -146,6 +147,7 @@ Item {
                 color: Theme.textSecondary
                 font.family: Theme.numberFamily
                 font.pixelSize: 30
+                renderType: Theme.displayTextRenderType
                 font.weight: Font.Light
             }
         }
